@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Aplicativo de celular para medir a área de terrenos. Mede caminhando pelo perímetro com GPS, desenhando o contorno sobre o mapa de satélite ou digitando as medidas dos lados. Permite marcar áreas verdes que são descontadas da área total e mostra o resultado em metros quadrados, hectares e alqueires, com perímetro e lista de medições salvas.">
+<meta name="claude:search" content="Aplicativo de celular para medir e mapear áreas de terrenos. Mede com GPS ponto a ponto, desenho no mapa de satélite ou medidas digitadas, desconta áreas verdes, APP e reserva legal, e mostra m², hectares e alqueires. Gera relatório UTM com memorial descritivo, importa limites do CAR, divide talhões, marca pontos com foto e faz backup.">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -44,7 +44,7 @@ input,textarea,select{-webkit-text-fill-color:currentColor;opacity:1}
 option{color:#1d1914;background:#ffffff}
 .chip,.btn{color:var(--ink)}
 .unit{background:#3a2e22;color:#fff;-webkit-text-fill-color:#fff;border:0;border-radius:6px;padding:4px 8px;min-height:34px}
-.tabs{position:sticky;top:0;z-index:1000;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs button{border:0;background:none;min-height:50px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:var(--ink);border-color:var(--acc)}
 .pane{padding:14px 16px 28px}#p-gps,#p-mapa{padding-bottom:0}#p-shapes{padding-top:0;padding-bottom:0}#p-cro{padding-top:0}
@@ -85,6 +85,21 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 .ptab tr.on td{background:var(--chipA)}.ptab .btn{min-height:36px;padding:0 10px;font-size:14px}
 .vx.sel{transform:scale(1.45);background:var(--acc)}.vx.v.sel{background:var(--green)}
 .shot{width:100%;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+label.btn{font-size:16px;color:var(--ink);display:inline-flex;align-items:center;margin:0;cursor:pointer}label.btn.pri{color:#fff}
+.card{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:0 0 14px}
+.cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:900;pointer-events:none;border:2px solid #1c7ed6;border-radius:50%;box-shadow:0 0 0 2px #fff}.cross::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#1c7ed6;border-radius:50%}
+#mapBox{position:relative}
+.poi{width:28px;height:28px;border-radius:50%;background:#1c7ed6;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 4px #0007}
+.poipop img{width:100%;border-radius:8px;margin-top:6px}.lbl.tal{background:#5c4a00e6}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:2500;padding:10px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:var(--band);color:#fff;box-shadow:0 -4px 16px #0005}
+.navc{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.navc b{display:block;font:700 40px/1 "Barlow Semi Condensed",sans-serif}.navc small{display:block;color:#d8cdbf;font-size:14px}
+#navArrow{transition:transform .3s}.nav .btn{color:#fff;background:#3a2e22;border-color:#5a4a38}
+.report{position:fixed;inset:0;z-index:2800;background:#fff;color:#1d1914;overflow:auto;padding:0 16px 40px}.report .rbar{position:sticky;top:0;background:#fff;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid #ddd}.report .btn{color:#1d1914;background:#f6f3ee;border-color:#d9d1c5}.report .btn.pri{background:#ff6a13;color:#fff}
+#repBody{max-width:900px;margin:0 auto}#repBody h1{font:700 30px/1.1 "Barlow Semi Condensed",sans-serif;margin:18px 0 4px}#repBody h2{font:700 20px/1.2 "Barlow Semi Condensed",sans-serif;margin:20px 0 6px}
+#repBody table{border-collapse:collapse;width:100%;font-size:13px}#repBody th,#repBody td{border:1px solid #ccc;padding:4px 6px;text-align:left}#repBody td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.rsum div{border:1px solid #ddd;border-radius:8px;padding:8px;font-size:13px}.rsum b{display:block;font:700 20px/1.2 "Barlow Semi Condensed",sans-serif}
+.rmeta{color:#6b6259;font-size:13px}.mem{text-align:justify}
+@media print{body>*:not(#report){display:none!important}#repBody .scroll{overflow:visible}#repBody table{font-size:10px}.report{position:static;overflow:visible;padding:0}.report .rbar{display:none}}
 .list{list-style:none;margin:10px 0;padding:0}
 .list li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .list li div{flex:1 1 200px}
@@ -115,19 +130,19 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
   </div>
   <div class="split" id="rSplit">
     <div>Área bruta<b id="rBruta">0 m²</b></div>
-    <div class="g">Área verde<b id="rVerde">0 m²</b></div>
+    <div class="g">Descontos<b id="rVerde">0 m²</b></div>
     <div class="n">Área líquida<b id="rLiq">0 m²</b></div>
   </div>
 </header>
 <nav class="tabs" role="tablist">
-  <button data-t="gps" class="on">GPS</button><button data-t="mapa">Mapa</button><button data-t="med">Medidas</button><button data-t="salvos">Salvos</button>
+  <button data-t="gps" class="on">GPS</button><button data-t="mapa">Mapa</button><button data-t="med">Medidas</button><button data-t="salvos">Salvos</button><button data-t="mais">Mais</button>
 </nav>
-<div id="mapBox"><div id="map"></div></div>
+<div id="mapBox"><div id="map"></div><div class="cross hide" id="cross"></div></div>
 
 
 <section class="pane" id="p-gps">
   <div id="gpsWarn" class="warn hide"></div>
-  <div class="status"><span>Sinal agora: <b id="gAcc">—</b></span><span>Pontos: <b id="gN">0</b></span><span>Precisão média dos pontos: <b id="gQ">—</b></span><span id="gDist"></span></div>
+  <div class="status"><span>Sinal agora<span id="gpsSrc"></span>: <b id="gAcc">—</b></span><span>Pontos: <b id="gN">0</b></span><span>Precisão média dos pontos: <b id="gQ">—</b></span><span id="gDist"></span></div>
   <div class="row">
     <button class="btn pri wide" id="gMark" disabled>Marcar ponto aqui</button>
   </div>
@@ -164,7 +179,8 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 
 <section class="pane" id="p-shapes">
   <div class="shapes" id="shapes"></div>
-  <div class="row"><button class="btn grn" id="addVerde">+ Área verde</button><button class="btn" id="delShape">Apagar esta área</button></div>
+  <div class="row"><button class="btn grn" id="addVerde">+ Área verde / desconto</button><button class="btn" id="delShape">Apagar esta área</button><button class="btn" id="addPoi">+ Ponto de interesse</button></div>
+  <div id="catRow" class="hide"><label>Tipo desta área<select class="f" id="catSel"><option value="verde">Área verde</option><option value="app">APP (preservação permanente)</option><option value="rl">Reserva legal</option><option value="constr">Construção / sede</option><option value="outra">Outro desconto</option></select></label></div>
   <p class="note">Escolha qual contorno está medindo. A área total vem primeiro; cada área verde marcada dentro dela é descontada.</p>
   <div class="adj hide" id="adj">
     <div class="adjh"><b id="adjT">Ponto</b><button class="btn" id="adjX" aria-label="Fechar ajuste">Fechar</button></div>
@@ -181,10 +197,11 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
         <p class="note" id="adjD"></p>
       </div>
     </div>
-    <div class="row"><button class="btn" id="adjC">Centralizar no mapa</button><a class="btn lnk" id="adjE" target="_blank" rel="noopener">Google Earth</a><a class="btn lnk" id="adjG" target="_blank" rel="noopener">Google Maps</a><button class="btn" id="adjDel">Apagar ponto</button></div>
+    <div class="row"><button class="btn" id="adjC">Centralizar no mapa</button><a class="btn lnk" id="adjE" target="_blank" rel="noopener">Google Earth</a><a class="btn lnk" id="adjG" target="_blank" rel="noopener">Google Maps</a><button class="btn" id="adjNav">Ir até este ponto</button><button class="btn" id="adjDel">Apagar ponto</button></div>
   </div>
   <details class="pts" id="ptsBox"><summary>Ver lista de pontos (<span id="ptsN">0</span>)</summary><div class="scroll"><table class="ptab"><thead><tr><th>Ponto</th><th>Latitude</th><th>Longitude</th><th>Precisão</th><th></th></tr></thead><tbody id="ptsT"></tbody></table></div>
   </details>
+  <details class="pts"><summary>Pontos de interesse (<span id="poiN">0</span>)</summary><ul class="list" id="poiList"></ul></details>
   <div class="row"><button class="btn pri" id="earthBtn">Abrir área no Google Earth</button><a class="btn lnk" id="areaG" target="_blank" rel="noopener">Ver local no Google Maps</a></div>
   <p class="note">"Abrir área no Google Earth" envia o contorno com os pontos e as áreas verdes para o app Google Earth (escolha-o na lista de compartilhar). Se o celular não oferecer essa opção, o arquivo KML é baixado: abra-o pelo Google Earth.</p>
 </section>
@@ -212,6 +229,40 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
   <svg class="sk" id="sk" aria-label="Croqui do terreno"></svg>
 </section>
 
+<section class="pane hide" id="p-mais">
+  <div class="card"><h2 class="h2">Backup das medições</h2>
+    <p class="note" id="bkLast"></p>
+    <p class="note">Guarda tudo num arquivo: medições salvas, área atual, pontos de interesse com fotos, limites importados. Salve no Google Drive, mande para você no WhatsApp ou copie para o computador.</p>
+    <label><input type="checkbox" id="bkShare" checked> Abrir opções de compartilhar (Drive, WhatsApp) quando possível</label>
+    <div class="row"><button class="btn pri" id="bkExp">Fazer backup agora</button><label class="btn lnk" for="bkImp" style="margin:0">Restaurar backup<input type="file" id="bkImp" accept=".json,application/json" class="hide"></label></div>
+    <label><input type="checkbox" id="bkCur"> Ao restaurar, substituir também a medição aberta agora</label></div>
+  <div class="card"><h2 class="h2">Relatório, UTM e memorial descritivo</h2>
+    <p class="note">Coordenadas UTM no SIRGAS 2000, azimutes e distâncias de cada lado, áreas descontadas e o texto do memorial descritivo. Toque em "Salvar PDF" e escolha "Salvar como PDF" na impressão.</p>
+    <div class="row"><button class="btn pri" id="repBtn">Abrir relatório</button></div></div>
+  <div class="card"><h2 class="h2">Importar limite do CAR ou SIGEF</h2>
+    <p class="note">Aceita KML, KMZ, GeoJSON e o .zip do shapefile (como o baixado do CAR/SICAR). O limite aparece em azul tracejado no mapa e o app compara com a área medida.</p>
+    <div class="row"><label class="btn pri lnk" for="impFile" style="margin:0">Escolher arquivo<input type="file" id="impFile" accept=".kml,.kmz,.zip,.geojson,.json,.shp" class="hide"></label></div>
+    <p class="note" id="impMsg"></p><ul class="list" id="refList"></ul></div>
+  <div class="card"><h2 class="h2">Dividir em talhões</h2>
+    <div class="grid2"><label>Como dividir<select class="f" id="talMode"><option value="n">Em partes iguais</option><option value="a">Por área de cada parte</option></select></label>
+      <label id="talNW">Número de partes<input type="number" id="talN" value="4" min="2" max="50" inputmode="numeric"></label>
+      <div id="talAW" class="hide"><label>Área de cada parte<input type="number" id="talA" value="1" min="0" step="any" inputmode="decimal"></label><select class="f" id="talU" aria-label="Unidade"><option value="ha">hectares</option><option value="m2">m²</option></select></div>
+      <label>Direção dos cortes (graus)<input type="number" id="talAng" value="0" step="any" inputmode="decimal"></label></div>
+    <p class="note">0° corta de norte a sul (faixas lado a lado); 90° corta de leste a oeste. Use o ângulo da cerca ou da estrada para seguir o terreno.</p>
+    <div class="row"><button class="btn pri" id="talGo">Dividir área total</button><button class="btn" id="talClr">Limpar talhões</button></div>
+    <div class="scroll" id="talList"></div></div>
+  <div class="card"><h2 class="h2">Percentuais e reserva legal</h2>
+    <p class="note">Marque APP, reserva legal e construções como áreas de desconto (na aba GPS ou Mapa, em "Tipo desta área").</p>
+    <div class="scroll"><table class="ptab"><thead><tr><th>Área</th><th>m²</th><th>ha</th><th>%</th></tr></thead><tbody id="percT"></tbody></table></div>
+    <label>Reserva legal exigida<select class="f" id="rlPct"><option value="20">20% (demais regiões)</option><option value="35">35% (cerrado na Amazônia Legal)</option><option value="80">80% (floresta na Amazônia Legal)</option></select></label>
+    <p class="note" id="rlMsg"></p></div>
+  <div class="card"><h2 class="h2">Receptor GPS externo (RTK)</h2>
+    <p class="note">Com um receptor GNSS/RTK a precisão vai de metros para centímetros. Receptores com Bluetooth LE serial (NUS), como vários modelos com módulo u-blox, conectam direto aqui; o app lê a posição e a qualidade (RTK fixo, flutuante).</p>
+    <div class="row"><button class="btn pri" id="extBtn">Conectar receptor Bluetooth</button></div>
+    <p class="note" id="extSt"></p>
+    <p class="note"><b>Receptor com Bluetooth comum</b> (a maioria, como Emlid, Stonex, CHC): instale no Android um app de "localização simulada" do receptor (por exemplo Bluetooth GNSS, Lefebure NTRIP ou o app do fabricante), ative "Selecionar app de local fictício" nas opções do desenvolvedor e ligue o GPS aqui normalmente. O Medidor passa a receber a posição do receptor.</p></div>
+</section>
+
 <section class="pane hide" id="p-salvos">
   <p class="note">O nome usado é o do campo, no topo da tela.</p>
   <p class="note" id="sMode"></p>
@@ -221,6 +272,16 @@ a.btn.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(
 </section>
 </div>
 <div class="toast" id="toast"></div>
+<div class="modal hide" id="poiBox"><div><b>Novo ponto de interesse</b>
+  <label>Nome<input type="text" id="poiName"></label>
+  <label>Anotação<input type="text" id="poiNote" placeholder="Ex.: porteira de cima, marco de concreto"></label>
+  <label>Posição<select class="f" id="poiWhere"></select></label>
+  <label class="btn lnk" for="poiPhoto" style="margin-top:10px">Tirar ou escolher foto<input type="file" id="poiPhoto" accept="image/*" capture="environment" class="hide"></label>
+  <img id="poiPrev" class="shot hide" alt="Foto do ponto">
+  <div class="row"><button class="btn pri" id="poiSave">Salvar ponto</button><button class="btn" id="poiCancel">Cancelar</button></div></div></div>
+<div class="nav hide" id="nav"><div class="navc"><svg id="navArrow" viewBox="0 0 100 100" width="76" height="76" aria-hidden="true"><path d="M50 6 L80 88 L50 70 L20 88 Z" fill="#ff6a13" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>
+  <div><small id="navName"></small><b id="navDist">…</b><small id="navInfo"></small></div><button class="btn" id="navStop">Parar</button></div></div>
+<div class="report hide" id="report"><div class="rbar"><button class="btn pri" id="repPrint">Salvar PDF / imprimir</button><button class="btn" id="repCopy">Copiar memorial</button><button class="btn" id="repClose">Fechar</button></div><div id="repBody"></div></div>
 <div class="modal hide" id="copyBox"><div><b>Copie o texto abaixo</b><p class="note">Toque e segure no texto e escolha "Copiar".</p><textarea readonly></textarea><div class="row"><button class="btn pri" onclick="document.getElementById('copyBox').classList.add('hide')">Fechar</button></div></div></div>
 
 <script src="leaflet/leaflet.js"></script>
@@ -304,6 +365,7 @@ function drawMap(){
     if(on&&ll.length>=2)s.pts.forEach((p,j)=>{if(j===s.pts.length-1&&ll.length<3)return;const q=s.pts[(j+1)%s.pts.length];if(map.latLngToLayerPoint([p.lat,p.lng]).distanceTo(map.latLngToLayerPoint([q.lat,q.lng]))<70)return;
       layers.push(L.marker([(p.lat+q.lat)/2,(p.lng+q.lng)/2],{interactive:false,icon:L.divIcon({className:'',html:'<span class="lbl">'+fmt(dist(p,q),1)+' m</span>',iconSize:null})}).addTo(map))});
   });
+  drawExtras();
 }
 function drawLight(){showResult()}
 function ptName(i,j){return i?'V'+i+'-'+(j+1):String.fromCharCode(65+j%26)+(j>=26?Math.floor(j/26):'')}
@@ -425,14 +487,14 @@ if(inFrame){$('croPng').classList.add('hide');$('shareBtn').classList.add('hide'
 
 /* ---------- abas de áreas ---------- */
 function drawShapes(){
-  $('shapes').innerHTML=shapes.map((s,i)=>'<button class="chip'+(s.kind==='verde'?' v':'')+(i===act?' on':'')+'" data-i="'+i+'">'+(i?verdeName(i):'Área total')+' · '+fm2(geoArea(s.pts))+'</button>').join('');
-  $('delShape').textContent=act?'Apagar esta área verde':'Limpar área total';
+  $('shapes').innerHTML=shapes.map((s,i)=>'<button class="chip'+(s.kind==='verde'?' v':'')+(i===act?' on':'')+'" data-i="'+i+'">'+(i?catLabel(i):'Área total')+' · '+fm2(geoArea(s.pts))+'</button>').join('');
+  $('delShape').textContent=act?'Apagar esta área':'Limpar área total';$('catRow').classList.toggle('hide',!act);if(act)$('catSel').value=catOf(shapes[act]);
 }
 $('shapes').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;act=+b.dataset.i;sel=-1;changed(false)};
 $('addVerde').onclick=()=>{snap();shapes.push({kind:'verde',pts:[]});act=shapes.length-1;changed();toast('Marque agora os cantos da área verde')};
 $('delShape').onclick=()=>{snap();if(act){shapes.splice(act,1);act=0}else shapes[0].pts=[];changed()};
 
-function changed(persist=true){if(persist)save();if(sel>=shapes[act].pts.length)sel=-1;drawShapes();drawMap();drawCro();drawPts();showResult();const pts=shapes[act].pts;$('gN').textContent=pts.length;
+function changed(persist=true){if(persist)save();if(sel>=shapes[act].pts.length)sel=-1;drawShapes();drawMap();drawCro();drawPts();if(typeof drawPerc==='function'&&$('percT'))drawPerc();showResult();const pts=shapes[act].pts;$('gN').textContent=pts.length;
   const q=pts.filter(p=>p.acc);$('gQ').textContent=q.length?'±'+fmt(q.reduce((s,p)=>s+p.acc,0)/q.length,1)+' m':'—'}
 
 /* ---------- GPS ---------- */
@@ -442,22 +504,26 @@ function startGps(){
   if(!('geolocation' in navigator))return gpsMsg('Este navegador não tem GPS disponível.');
   gpsMsg('Procurando sinal de GPS…');
   watch=navigator.geolocation.watchPosition(pos=>{
-    const c=pos.coords;lastFix={lat:c.latitude,lng:c.longitude,acc:c.accuracy,t:Date.now()};
-    if(collecting)collecting.reads.push(lastFix);
-    gpsMsg('');$('gAcc').textContent='±'+fmt(c.accuracy,1)+' m';$('gAcc').style.color=c.accuracy<=5?'var(--green)':c.accuracy<=15?'#e0a400':'#e03131';
-    $('gMark').disabled=false;
-    if(map){const ll=[c.latitude,c.longitude];
-      if(!meMk){meMk=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);meCirc=L.circle(ll,{radius:c.accuracy,color:'#1c7ed6',weight:1,fillOpacity:.1}).addTo(map);map.setView(ll,Math.max(map.getZoom(),18))}
-      else{meMk.setLatLng(ll);meCirc.setLatLng(ll).setRadius(c.accuracy)}}
-    const pts=shapes[act].pts;
-    if(pts.length){$('gDist').innerHTML='Do último ponto: <b>'+fmt(dist(pts[pts.length-1],lastFix),1)+' m</b>'}
-    if($('gAuto').checked&&c.accuracy<=+$('gMax').value){const step=Math.max(1,+$('gStep').value||5);if(!collecting&&(!pts.length||dist(pts[pts.length-1],lastFix)>=step)){snap();pts.push({lat:lastFix.lat,lng:lastFix.lng,acc:c.accuracy,n:1});changed()}}
+    const c=pos.coords;if(extDev){if(c.heading!=null&&lastFix)lastFix.hd=c.heading;return}onFix(c.latitude,c.longitude,c.accuracy,c.heading);
   },err=>{
     const m=err.code===1?(inFrame?'O GPS está bloqueado nesta visualização incorporada. Abra o app pelo link próprio (instalado) para medir caminhando. Mapa e Medidas funcionam aqui.':'Permissão de localização negada. Libere a localização para este site nas configurações do navegador.'):'Sem sinal de GPS. Vá para um lugar aberto e tente de novo.';
     gpsMsg(m);if(err.code===1)stopGps();
   },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
   $('gStart').textContent='Desligar GPS';
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
+}
+function onFix(lat,lng,acc,hd){
+    lastFix={lat,lng,acc,hd,t:Date.now()};
+    if(collecting)collecting.reads.push(lastFix);
+    gpsMsg('');$('gAcc').textContent='±'+fmt(acc,acc<1?2:1)+' m';$('gAcc').style.color=acc<=5?'var(--green)':acc<=15?'#e0a400':'#e03131';
+    $('gMark').disabled=false;
+    if(map){const ll=[lat,lng];
+      if(!meMk){meMk=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map);meCirc=L.circle(ll,{radius:acc,color:'#1c7ed6',weight:1,fillOpacity:.1}).addTo(map);map.setView(ll,Math.max(map.getZoom(),18))}
+      else{meMk.setLatLng(ll);meCirc.setLatLng(ll).setRadius(acc)}}
+    const pts=shapes[act].pts;
+    if(pts.length){$('gDist').innerHTML='Do último ponto: <b>'+fmt(dist(pts[pts.length-1],lastFix),1)+' m</b>'}
+    if($('gAuto').checked&&acc<=+$('gMax').value){const step=Math.max(.2,+$('gStep').value||5);if(!collecting&&(!pts.length||dist(pts[pts.length-1],lastFix)>=step)){snap();pts.push({lat,lng,acc,n:1});changed()}}
+    navDraw();
 }
 function stopGps(){if(collecting)finishCollect();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('gStart').textContent='Ligar GPS';$('gMark').disabled=true;try{wake&&wake.release()}catch(e){}wake=null}
 $('gStart').onclick=()=>watch===null?startGps():stopGps();
@@ -552,7 +618,7 @@ function kml(){
   let vi=0;const pm=shapes.map((s,i)=>{if(s.kind==='verde')vi++;if(s.pts.length<3)return'';const v=s.kind==='verde';
     const desc=v?'Área verde: '+fm2(geoArea(s.pts)):'Área bruta: '+fm2(r.bruta)+(r.verde?' | Área verde: '+fm2(r.verde)+' | Área líquida: '+fm2(r.liq):'')+' | '+fmt(r.liq/10000,4)+' ha | Perímetro: '+fmt(r.per,1)+' m';
     return'<Placemark><name>'+(v?'Área verde '+vi:nm)+'</name><description>'+esc(desc)+'</description><styleUrl>#'+(v?'ver':'tot')+'</styleUrl><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>'+ring(s)+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>'}).join('');
-  const pts='<Folder><name>Pontos</name>'+shapes[0].pts.map((p,j)=>'<Placemark><name>'+ptName(0,j)+'</name>'+(p.acc?'<description>Precisão ±'+fmt(p.acc,1)+' m</description>':'')+'<styleUrl>#pt</styleUrl><Point><coordinates>'+p.lng.toFixed(8)+','+p.lat.toFixed(8)+',0</coordinates></Point></Placemark>').join('')+'</Folder>';
+  const pts='<Folder><name>Pontos</name>'+shapes[0].pts.map((p,j)=>'<Placemark><name>'+ptName(0,j)+'</name>'+(p.acc?'<description>Precisão ±'+fmt(p.acc,1)+' m</description>':'')+'<styleUrl>#pt</styleUrl><Point><coordinates>'+p.lng.toFixed(8)+','+p.lat.toFixed(8)+',0</coordinates></Point></Placemark>').join('')+'</Folder>'+(pois.length?'<Folder><name>Pontos de interesse</name>'+pois.map(p=>'<Placemark><name>'+esc(p.name)+'</name><description>'+esc(p.note||'')+'</description><Point><coordinates>'+p.lng.toFixed(8)+','+p.lat.toFixed(8)+',0</coordinates></Point></Placemark>').join('')+'</Folder>':'');
   return'<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+nm+'</name>'+st+pm+pts+'</Document></kml>';
 }
 const kmlName=()=>($('fName').value.trim()||'medicao').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\-]+/g,'_')+'.kml';
@@ -588,15 +654,212 @@ $('sList').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('
     toast('Aberta: '+it.name)}
   if(d){if(d.dataset.sure){saved.splice(+d.dataset.d,1);store.set('ma.saved',saved);drawSaved()}else{d.dataset.sure=1;d.textContent='Confirmar';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Apagar'}},3000)}}};
 
+/* ========== EXTRAS: categorias, POIs, navegação, UTM, memorial, importação, talhões, backup, receptor externo ========== */
+const CATS={verde:'Área verde',app:'APP',rl:'Reserva legal',constr:'Construção',outra:'Outro desconto'};
+function catOf(s){return s.cat||'verde'}
+function catLabel(i){const s=shapes[i],c=catOf(s);return CATS[c]+' '+shapes.slice(1,i+1).filter(x=>catOf(x)===c).length}
+$('catSel').onchange=()=>{if(!act)return;snap();shapes[act].cat=$('catSel').value;changed()};
+
+/* ---------- UTM SIRGAS 2000 (GRS80) ---------- */
+const GA=6378137,GF=1/298.257222101,GE2=GF*(2-GF),GEP2=GE2/(1-GE2),K0=.9996;
+function toUTM(lat,lon,zone){zone=zone||Math.floor((lon+180)/6)+1;const p=rad(lat),l0=rad((zone-1)*6-180+3),N=GA/Math.sqrt(1-GE2*Math.sin(p)**2),T=Math.tan(p)**2,C=GEP2*Math.cos(p)**2,A=Math.cos(p)*(rad(lon)-l0),e4=GE2*GE2,e6=e4*GE2;
+  const M=GA*((1-GE2/4-3*e4/64-5*e6/256)*p-(3*GE2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
+  const E=K0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*GEP2)*A**5/120)+500000;let Nn=K0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*GEP2)*A**6/720));if(lat<0)Nn+=1e7;
+  return{E,N:Nn,zone,hem:lat<0?'S':'N'}}
+function fromUTM(E,Nn,zone,south){const e1=(1-Math.sqrt(1-GE2))/(1+Math.sqrt(1-GE2)),x=E-500000,y=south?Nn-1e7:Nn,M=y/K0,mu=M/(GA*(1-GE2/4-3*GE2*GE2/64-5*GE2**3/256));
+  const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const N1=GA/Math.sqrt(1-GE2*Math.sin(p1)**2),T1=Math.tan(p1)**2,C1=GEP2*Math.cos(p1)**2,R1=GA*(1-GE2)/(1-GE2*Math.sin(p1)**2)**1.5,D=x/(N1*K0);
+  const lat=p1-(N1*Math.tan(p1)/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*GEP2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*GEP2-3*C1*C1)*D**6/720);
+  const lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*GEP2+24*T1*T1)*D**5/120)/Math.cos(p1);
+  return{lat:lat*180/Math.PI,lng:(zone-1)*6-180+3+lon*180/Math.PI}}
+function azim(a,b){const p1=rad(a.lat),p2=rad(b.lat),dl=rad(b.lng-a.lng);const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function dms(d){let g=Math.floor(d),m=Math.floor((d-g)*60),s=Math.round(((d-g)*60-m)*60);if(s===60){s=0;m++}if(m===60){m=0;g++}return g+'°'+String(m).padStart(2,'0')+"'"+String(s).padStart(2,'0')+'"'}
+const card=a=>['N','NE','L','SE','S','SO','O','NO'][Math.round(a/45)%8];
+const fmtUTM=p=>{const u=toUTM(p.lat,p.lng);return'E '+fmt(u.E,2)+' · N '+fmt(u.N,2)+' · fuso '+u.zone+u.hem};
+
+/* ---------- relatório e memorial descritivo ---------- */
+function reportHTML(){
+  const r=showResult(),nm=$('fName').value.trim()||'Medição',S=shapes[0].pts,z=S.length?toUTM(S[0].lat,S[0].lng).zone:0,hem=S.length&&S[0].lat<0?'S':'N',d=new Date();
+  const rows=S.map((p,j)=>{const q=S[(j+1)%S.length],u=toUTM(p.lat,p.lng,z);return'<tr><td>'+ptName(0,j)+'</td><td class="n">'+fmt(u.E,3)+'</td><td class="n">'+fmt(u.N,3)+'</td><td class="n">'+p.lat.toFixed(8)+'</td><td class="n">'+p.lng.toFixed(8)+'</td><td>'+ptName(0,(j+1)%S.length)+'</td><td class="n">'+dms(azim(p,q))+'</td><td class="n">'+fmt(dist(p,q),2)+'</td><td class="n">'+(p.acc?'±'+fmt(p.acc,2):'—')+'</td></tr>'}).join('');
+  let mem='Inicia-se a descrição deste perímetro no vértice '+ptName(0,0)+', de coordenadas N '+fmt(toUTM(S[0].lat,S[0].lng,z).N,3)+' m e E '+fmt(toUTM(S[0].lat,S[0].lng,z).E,3)+' m';
+  S.forEach((p,j)=>{const k=(j+1)%S.length,q=S[k],u=toUTM(q.lat,q.lng,z);mem+='; deste, segue confrontando com ______________, com azimute de '+dms(azim(p,q))+' e distância de '+fmt(dist(p,q),2)+' m, até o vértice '+ptName(0,k)+(k?', de coordenadas N '+fmt(u.N,3)+' m e E '+fmt(u.E,3)+' m':', ponto inicial da descrição deste perímetro')});
+  mem+='. Todas as coordenadas aqui descritas estão georreferenciadas ao Sistema Geodésico Brasileiro, datum SIRGAS 2000, e encontram-se representadas no sistema UTM, fuso '+z+hem+' (MC '+((z-1)*6-180+3)+'°). Os azimutes são verdadeiros e as distâncias são horizontais, calculadas sobre o elipsoide. Área de '+fm2(r.bruta)+' ('+fmt(r.bruta/10000,4)+' ha) e perímetro de '+fmt(r.per,2)+' m.';
+  const desc=shapes.slice(1).filter(s=>s.pts.length>2).map((s,i)=>'<tr><td>'+esc(catLabel(i+1))+'</td><td class="n">'+fm2(geoArea(s.pts))+'</td><td class="n">'+fmt(geoArea(s.pts)/(r.bruta||1)*100,2)+'%</td></tr>').join('');
+  const poi=pois.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.note||'')+'</td><td class="n">'+fmtUTM(p)+'</td></tr>').join('');
+  return'<h1>'+esc(nm)+'</h1><p class="rmeta">Relatório gerado em '+d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' pelo Medidor de área.</p>'+
+  '<div class="rsum"><div>Área bruta<b>'+fm2(r.bruta)+'</b>'+fmt(r.bruta/10000,4)+' ha</div><div>Descontos<b>'+fm2(r.verde)+'</b>'+fmt(r.verde/10000,4)+' ha</div><div>Área líquida<b>'+fm2(r.liq)+'</b>'+fmt(r.liq/10000,4)+' ha · '+fmt(r.liq/+alqSel.value,3)+' '+esc(alqSel.options[alqSel.selectedIndex].text)+'</div><div>Perímetro<b>'+fmt(r.per,2)+' m</b>'+S.length+' vértices</div></div>'+
+  (r.err?'<p>Incerteza estimada da área pela precisão dos pontos: ± '+fm2(r.err)+'.</p>':'')+
+  '<h2>Vértices (SIRGAS 2000 · UTM fuso '+z+hem+')</h2><div class="scroll"><table><thead><tr><th>Vértice</th><th>E (m)</th><th>N (m)</th><th>Latitude</th><th>Longitude</th><th>Para</th><th>Azimute</th><th>Distância (m)</th><th>Precisão (m)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  (desc?'<h2>Áreas descontadas</h2><table><thead><tr><th>Área</th><th>Área</th><th>% do total</th></tr></thead><tbody>'+desc+'</tbody></table>':'')+
+  (poi?'<h2>Pontos de interesse</h2><table><thead><tr><th>Nome</th><th>Anotação</th><th>Coordenadas UTM</th></tr></thead><tbody>'+poi+'</tbody></table>':'')+
+  '<h2>Memorial descritivo</h2><p class="mem">'+mem+'</p><p class="rmeta">Levantamento feito com GPS de celular'+(extDev?' e receptor externo':'')+'. Este documento é um apoio técnico e não substitui o memorial assinado por profissional habilitado com ART/TRT, exigido para georreferenciamento no INCRA/SIGEF e registro em cartório. Preencha os confrontantes nos espaços em branco.</p>';
+}
+$('repBtn').onclick=()=>{if(shapes[0].pts.length<3)return toast('Meça a área total primeiro');$('repBody').innerHTML=reportHTML();$('report').classList.remove('hide');window.scrollTo(0,0)};
+$('repClose').onclick=()=>$('report').classList.add('hide');
+$('repPrint').onclick=()=>{try{window.print()}catch(e){toast('Use o menu do navegador: Compartilhar > Imprimir')}};
+$('repCopy').onclick=()=>copy($('repBody').querySelector('.mem').textContent,'Memorial copiado');
+
+/* ---------- pontos de interesse com foto ---------- */
+let pois=store.get('ma.pois',[]);
+const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const q=indexedDB.open('medidor-fotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}));
+  const tx=(m,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('f',m),s=t.objectStore('f'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),all:()=>open().then(db=>new Promise(res=>{const out={},c=db.transaction('f').objectStore('f').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)}}))}})();
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+let poiEdit=null;
+$('addPoi').onclick=()=>{poiEdit={photo:null};$('poiName').value='Ponto '+(pois.length+1);$('poiNote').value='';$('poiPhoto').value='';$('poiPrev').classList.add('hide');
+  const hasFix=lastFix&&Date.now()-lastFix.t<15000;$('poiWhere').innerHTML='<option value="gps"'+(hasFix?'':' disabled')+'>Minha posição pelo GPS'+(hasFix?' (±'+fmt(lastFix.acc,1)+' m)':' (ligue o GPS)')+'</option>'+(map?'<option value="map"'+(hasFix?'':' selected')+'>Centro do mapa (mira)</option>':'');
+  $('poiBox').classList.remove('hide');if(map&&!hasFix)$('cross').classList.remove('hide')};
+$('poiWhere').onchange=()=>$('cross').classList.toggle('hide',$('poiWhere').value!=='map');
+$('poiPhoto').onchange=async()=>{const f=$('poiPhoto').files[0];if(!f)return;try{poiEdit.photo=await shrink(f);$('poiPrev').src=poiEdit.photo;$('poiPrev').classList.remove('hide')}catch(e){toast('Não consegui ler a foto')}};
+$('poiCancel').onclick=()=>{$('poiBox').classList.add('hide');$('cross').classList.add('hide')};
+$('poiSave').onclick=async()=>{const w=$('poiWhere').value;let pos=null;
+  if(w==='gps'&&lastFix)pos={lat:lastFix.lat,lng:lastFix.lng,acc:lastFix.acc};else if(map){const c=map.getCenter();pos={lat:c.lat,lng:c.lng}}
+  if(!pos)return toast('Ligue o GPS ou use o mapa');
+  const id='p'+Date.now().toString(36),d=new Date();const p={id,...pos,name:$('poiName').value.trim()||'Ponto',note:$('poiNote').value.trim(),date:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),photo:!!poiEdit.photo};
+  if(poiEdit.photo){try{await idb.set(id,poiEdit.photo)}catch(e){p.photo=false;toast('Foto não pôde ser guardada neste aparelho')}}
+  pois.push(p);store.set('ma.pois',pois);$('poiBox').classList.add('hide');$('cross').classList.add('hide');drawMap();drawPois();toast('Ponto de interesse salvo')};
+function drawPois(){$('poiN').textContent=pois.length;$('poiList').innerHTML=pois.length?pois.map((p,i)=>'<li><div><b>'+esc(p.name)+'</b>'+(p.photo?' 📷':'')+'<br><small>'+esc(p.note||'')+(p.note?' · ':'')+esc(p.date||'')+'</small><br><small>'+p.lat.toFixed(7)+', '+p.lng.toFixed(7)+(p.acc?' ±'+fmt(p.acc,1)+' m':'')+'</small></div><button class="btn" data-pv="'+i+'">Ver</button><button class="btn" data-pn="'+i+'">Ir até</button><button class="btn" data-pd="'+i+'">Apagar</button></li>').join(''):'<li><small>Nenhum ponto de interesse ainda. Use para porteira, poço, marco, cerca, nascente…</small></li>'}
+async function poiPopup(i){const p=pois[i];if(!map)return;const box=document.createElement('div');box.className='poipop';
+  box.innerHTML='<b>'+esc(p.name)+'</b>'+(p.note?'<br>'+esc(p.note):'')+'<br><small>'+esc(p.date||'')+'</small><div class="ph"></div><div class="row" style="margin:6px 0 0"><button class="btn" data-go>Ir até aqui</button><a class="btn lnk" target="_blank" rel="noopener" href="'+gearth(p,150)+'">Earth</a></div>';
+  box.querySelector('[data-go]').onclick=()=>{map.closePopup();navTo({lat:p.lat,lng:p.lng,name:p.name})};
+  if(p.photo){try{const ph=await idb.get(p.id);if(ph)box.querySelector('.ph').innerHTML='<img src="'+ph+'" alt="Foto do ponto">'}catch(e){}}
+  L.popup({maxWidth:260}).setLatLng([p.lat,p.lng]).setContent(box).openOn(map)}
+$('poiList').onclick=e=>{const v=e.target.closest('[data-pv]'),n=e.target.closest('[data-pn]'),d=e.target.closest('[data-pd]');
+  if(v){const i=+v.dataset.pv;if(tab!=='gps'&&tab!=='mapa')setTab('mapa');map&&map.setView([pois[i].lat,pois[i].lng],Math.max(map.getZoom(),19));setTimeout(()=>poiPopup(i),150);$('map').scrollIntoView({block:'start'})}
+  if(n){const p=pois[+n.dataset.pn];navTo({lat:p.lat,lng:p.lng,name:p.name})}
+  if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Confirmar';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Apagar'}},3000);return}const p=pois.splice(+d.dataset.pd,1)[0];if(p&&p.photo)idb.del(p.id).catch(()=>{});store.set('ma.pois',pois);drawMap();drawPois()}};
+
+/* ---------- navegar até um ponto ---------- */
+let navT=null,heading=null;
+function onOrient(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h!=null){heading=(h+(screen.orientation&&screen.orientation.angle||0))%360;navDraw()}}
+async function compassOn(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+  window.addEventListener('deviceorientationabsolute',onOrient);window.addEventListener('deviceorientation',onOrient)}
+function navTo(t){navT=t;$('nav').classList.remove('hide');$('navName').textContent='Indo até: '+t.name;if(watch===null&&!extDev)startGps();compassOn();navDraw()}
+function navDraw(){if(!navT)return;if(!lastFix){$('navDist').textContent='…';$('navInfo').textContent='Aguardando o GPS';return}
+  const d=dist(lastFix,navT),b=azim(lastFix,navT),hd=heading!=null?heading:(lastFix.hd!=null&&!isNaN(lastFix.hd)?lastFix.hd:null);
+  $('navDist').textContent=d<1000?fmt(d,d<10?1:0)+' m':fmt(d/1000,2)+' km';
+  $('navArrow').style.transform='rotate('+((hd!=null?b-hd:b))+'deg)';
+  $('navInfo').textContent=(hd!=null?'Siga a seta':'Sem bússola: a seta aponta em relação ao norte')+' · rumo '+Math.round(b)+'° ('+card(b)+') · GPS ±'+fmt(lastFix.acc,1)+' m';
+  if(d<=Math.max(2,lastFix.acc)&&!navT.arrived){navT.arrived=true;toast('Você chegou ao ponto');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}
+$('navStop').onclick=()=>{navT=null;$('nav').classList.add('hide')};
+$('adjNav').onclick=()=>{const p=shapes[act].pts[sel];if(p)navTo({lat:p.lat,lng:p.lng,name:'vértice '+ptName(act,sel)})};
+
+/* ---------- camadas extras no mapa: limites importados, talhões, POIs ---------- */
+let refs=store.get('ma.refs',[]),parts=store.get('ma.parts',[]);
+function drawExtras(){if(!map)return;
+  refs.forEach((r,i)=>{if(r.hide)return;r.rings.forEach(ring=>{if(ring.length>2)layers.push(L.polygon(ring.map(p=>[p.lat,p.lng]),{color:'#1c7ed6',weight:3,dashArray:'8 6',fill:true,fillOpacity:.06,interactive:false}).addTo(map))})});
+  parts.forEach((p,i)=>{layers.push(L.polygon(p.pts.map(q=>[q.lat,q.lng]),{color:'#ffd23f',weight:2,dashArray:'4 4',fillOpacity:.08,fillColor:'#ffd23f',interactive:false}).addTo(map));const c=p.pts.reduce((a,q)=>({lat:a.lat+q.lat/p.pts.length,lng:a.lng+q.lng/p.pts.length}),{lat:0,lng:0});
+    layers.push(L.marker([c.lat,c.lng],{interactive:false,icon:L.divIcon({className:'',html:'<span class="lbl tal">T'+(i+1)+' · '+fm2(p.area)+'</span>',iconSize:null})}).addTo(map))});
+  pois.forEach((p,i)=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="poi">'+(p.photo?'📷':'★')+'</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);m.on('click',e=>{L.DomEvent.stop(e);poiPopup(i)});layers.push(m)})}
+
+/* ---------- importar limites (KML, KMZ, GeoJSON, Shapefile .zip) ---------- */
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),out={};let eo=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break}
+  if(eo<0)throw new Error('zip inválido');let p=dv.getUint32(eo+16,true);const n=dv.getUint16(eo+10,true);
+  for(let k=0;k<n;k++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u8.subarray(ds,ds+cs);
+    out[name]=meth===0?data:meth===8?new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):null;p+=46+nl+xl+cl}
+  return out}
+function parseKML(txt){const doc=new DOMParser().parseFromString(txt,'application/xml'),res=[];
+  doc.querySelectorAll('Placemark').forEach((pm,i)=>{const nm=(pm.querySelector('name')||{}).textContent||('Polígono '+(i+1)),rings=[];
+    pm.querySelectorAll('Polygon outerBoundaryIs coordinates, Polygon > outerBoundaryIs coordinates').forEach(c=>{const pts=c.textContent.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>({lat:a[1],lng:a[0]}));if(pts.length>2)rings.push(pts)});
+    if(rings.length)res.push({name:nm.trim(),rings})});return res}
+function parseGeoJSON(o){const res=[],add=(nm,poly)=>{const rings=[];poly.forEach(pg=>{const r=pg[0].map(c=>({lat:c[1],lng:c[0]}));if(r.length>2)rings.push(r)});if(rings.length)res.push({name:nm,rings})};
+  const geo=(g,nm)=>{if(!g)return;if(g.type==='Polygon')add(nm,[g.coordinates]);else if(g.type==='MultiPolygon')add(nm,g.coordinates);else if(g.type==='GeometryCollection')g.geometries.forEach(x=>geo(x,nm))};
+  const feats=o.type==='FeatureCollection'?o.features:o.type==='Feature'?[o]:[{geometry:o,properties:{}}];
+  feats.forEach((f,i)=>{const pr=f.properties||{};geo(f.geometry,String(pr.name||pr.nome||pr.NOME||pr.cod_imovel||pr.COD_IMOVEL||('Polígono '+(i+1))))});return res}
+function parseSHP(buf,prj){const dv=new DataView(buf),res=[];let p=100;const utm=prj&&/UTM|Transverse_Mercator/i.test(prj);let zone=0,south=false;
+  if(utm){const m=prj.match(/zone[_ ]?(\d+)\s*([NS])?/i)||prj.match(/UTM_(\d+)([NS])/i)||prj.match(/fuso[_ ]?(\d+)\s*([NS])?/i);if(m){zone=+m[1];south=(m[2]||'S').toUpperCase()==='S'}else{const cm=prj.match(/central_meridian["\s,]*(-?\d+\.?\d*)/i);if(cm)zone=Math.round((+cm[1]+183)/6);south=/south|false_northing["\s,]*10000000/i.test(prj)}}
+  let k=0;while(p+8<buf.byteLength){const len=dv.getInt32(p+4)*2,t=dv.getInt32(p+8,true);if(t===5||t===15||t===25){const np=dv.getInt32(p+44,true),nPts=dv.getInt32(p+48,true),parts=[];for(let i=0;i<np;i++)parts.push(dv.getInt32(p+52+i*4,true));
+      const base=p+52+np*4,rings=[];for(let i=0;i<np;i++){const a=parts[i],b=i+1<np?parts[i+1]:nPts,r=[];for(let j=a;j<b;j++){const x=dv.getFloat64(base+j*16,true),y=dv.getFloat64(base+j*16+8,true);r.push(utm&&zone?fromUTM(x,y,zone,south):{lat:y,lng:x})}if(r.length>2&&geoArea(r)>0)rings.push(r)}
+      rings.sort((a,b)=>geoArea(b)-geoArea(a));if(rings.length)res.push({name:'Polígono '+(++k),rings:[rings[0]]})}p+=8+len}return res}
+async function importFile(f){const nm=f.name.toLowerCase(),buf=await f.arrayBuffer();let list=[];
+  if(nm.endsWith('.kml'))list=parseKML(new TextDecoder().decode(buf));
+  else if(nm.endsWith('.geojson')||nm.endsWith('.json'))list=parseGeoJSON(JSON.parse(new TextDecoder().decode(buf)));
+  else if(nm.endsWith('.kmz')||nm.endsWith('.zip')){const z=await unzip(buf),keys=Object.keys(z);const kml=keys.find(k=>k.toLowerCase().endsWith('.kml')),shp=keys.find(k=>k.toLowerCase().endsWith('.shp'));
+    if(kml)list=parseKML(new TextDecoder().decode(z[kml]));else if(shp){const prjK=keys.find(k=>k.toLowerCase().endsWith('.prj'));list=parseSHP(z[shp].slice().buffer,prjK?new TextDecoder().decode(z[prjK]):'')}
+    else{const gj=keys.find(k=>/\.(geo)?json$/i.test(k));if(gj)list=parseGeoJSON(JSON.parse(new TextDecoder().decode(z[gj])))}}
+  else if(nm.endsWith('.shp'))list=parseSHP(buf,'');
+  else throw new Error('Formato não reconhecido. Use KML, KMZ, GeoJSON ou o .zip do shapefile.');
+  if(!list.length)throw new Error('Nenhum polígono encontrado no arquivo.');
+  list.forEach(x=>refs.push({name:x.name||f.name,src:f.name,rings:x.rings.map(r=>r.map(p=>({lat:+p.lat.toFixed(8),lng:+p.lng.toFixed(8)})))}));
+  try{localStorage.setItem('ma.refs',JSON.stringify(refs))}catch(e){toast('Limite muito grande para guardar; ele some ao fechar o app')}
+  drawRefs();drawMap();const all=list.flatMap(x=>x.rings.flat());if(map&&all.length){setTab('mapa');setTimeout(()=>map.fitBounds(all.map(p=>[p.lat,p.lng]),{padding:[30,30]}),120)}return list.length}
+$('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;try{const n=await importFile(f);toast(n+' limite(s) importado(s)')}catch(e){$('impMsg').textContent=e.message||'Não consegui ler o arquivo.'}$('impFile').value=''};
+function drawRefs(){const tot=geoArea(shapes[0].pts);$('refList').innerHTML=refs.length?refs.map((r,i)=>{const a=r.rings.reduce((s,x)=>s+geoArea(x),0),df=tot?tot-a:0;
+  return'<li><div><b>'+esc(r.name)+'</b><br><small>'+esc(r.src)+' · '+fm2(a)+' ('+fmt(a/10000,4)+' ha)</small>'+(tot?'<br><small>Medido − oficial: <b>'+(df>=0?'+':'−')+fm2(Math.abs(df))+'</b> ('+(df>=0?'+':'−')+fmt(Math.abs(df)/a*100,2)+'%)</small>':'')+'</div><button class="btn" data-rv="'+i+'">'+(r.hide?'Mostrar':'Ocultar')+'</button><button class="btn" data-rf="'+i+'">Ver</button><button class="btn" data-ru="'+i+'">Usar como área total</button><button class="btn" data-rd="'+i+'">Apagar</button></li>'}).join(''):'<li><small>Nenhum limite importado.</small></li>'}
+$('refList').onclick=e=>{const g=k=>e.target.closest('[data-'+k+']'),v=g('rv'),f=g('rf'),u=g('ru'),d=g('rd');
+  if(v){const r=refs[+v.dataset.rv];r.hide=!r.hide}
+  if(f&&map){const r=refs[+f.dataset.rf];setTab('mapa');setTimeout(()=>map.fitBounds(r.rings.flat().map(p=>[p.lat,p.lng]),{padding:[30,30]}),120)}
+  if(u){const r=refs[+u.dataset.ru];snap();shapes[0].pts=r.rings[0].map(p=>({lat:p.lat,lng:p.lng}));act=0;sel=-1;toast('Limite copiado para a área total (dá para desfazer)')}
+  if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Confirmar';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Apagar'}},3000);return}refs.splice(+d.dataset.rd,1)}
+  store.set('ma.refs',refs);changed();drawRefs()};
+
+/* ---------- talhões e percentuais ---------- */
+function clipHalf(poly,c,keepLeft){const out=[],inside=p=>keepLeft?p[0]<=c:p[0]>=c;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=inside(a),ib=inside(b);if(ia)out.push(a);if(ia!==ib){const t=(c-a[0])/(b[0]-a[0]);out.push([c,a[1]+t*(b[1]-a[1])])}}return out}
+function divide(){const S=shapes[0].pts;if(S.length<3)return toast('Meça a área total primeiro');
+  const ang=rad(+$('talAng').value||0),lat0=S.reduce((s,q)=>s+q.lat,0)/S.length,lng0=S[0].lng,k=Math.cos(rad(lat0));
+  const fwd=q=>{const x=R*rad(q.lng-lng0)*k,y=R*rad(q.lat-lat0);return[x*Math.cos(ang)-y*Math.sin(ang),x*Math.sin(ang)+y*Math.cos(ang)]},back=([u,v])=>{const x=u*Math.cos(ang)+v*Math.sin(ang),y=-u*Math.sin(ang)+v*Math.cos(ang);return{lat:lat0+y/R*180/Math.PI,lng:lng0+x/(R*k)*180/Math.PI}};
+  const P=S.map(fwd),total=shoelace(P),xs=P.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs);
+  let targets=[];if($('talMode').value==='n'){const n=Math.max(2,Math.min(50,Math.round(+$('talN').value||2)));for(let i=1;i<n;i++)targets.push(total*i/n)}
+  else{const a=Math.max(1,(+$('talA').value||0)*($('talU').value==='ha'?10000:1));if(a>=total)return toast('A área de cada parte é maior que o total');for(let s=a;s<total-.5;s+=a)targets.push(s);if(targets.length>50)return toast('Isso daria mais de 50 partes')}
+  const cuts=targets.map(t=>{let lo=x0,hi=x1;for(let i=0;i<60;i++){const m=(lo+hi)/2;(shoelace(clipHalf(P,m,true))<t?lo=m:hi=m)}return(lo+hi)/2});
+  const bounds=[x0-1,...cuts,x1+1];parts=[];
+  for(let i=0;i<bounds.length-1;i++){const pc=clipHalf(clipHalf(P,bounds[i],false),bounds[i+1],true);if(pc.length>2)parts.push({pts:pc.map(back).map(p=>({lat:+p.lat.toFixed(9),lng:+p.lng.toFixed(9)})),area:shoelace(pc)})}
+  store.set('ma.parts',parts);drawMap();drawTal();toast(parts.length+' talhões criados')}
+function drawTal(){$('talList').innerHTML=parts.length?'<table class="ptab"><thead><tr><th>Talhão</th><th>Área</th><th>Hectares</th></tr></thead><tbody>'+parts.map((p,i)=>'<tr><td>T'+(i+1)+'</td><td class="n">'+fm2(p.area)+'</td><td class="n">'+fmt(p.area/10000,4)+'</td></tr>').join('')+'</tbody></table>':''}
+$('talGo').onclick=divide;$('talClr').onclick=()=>{parts=[];store.set('ma.parts',parts);drawMap();drawTal()};
+$('talMode').onchange=()=>{const n=$('talMode').value==='n';$('talNW').classList.toggle('hide',!n);$('talAW').classList.toggle('hide',n)};
+function drawPerc(){const tot=geoArea(shapes[0].pts),by={};shapes.slice(1).forEach(s=>{const c=catOf(s);by[c]=(by[c]||0)+geoArea(s.pts)});
+  const rlReq=tot*(+$('rlPct').value)/100,rl=by.rl||0;
+  $('percT').innerHTML=tot?'<tr><td>Área total (bruta)</td><td class="n">'+fm2(tot)+'</td><td class="n">'+fmt(tot/10000,4)+'</td><td class="n">100%</td></tr>'+Object.keys(CATS).filter(c=>by[c]).map(c=>'<tr><td>'+CATS[c]+'</td><td class="n">'+fm2(by[c])+'</td><td class="n">'+fmt(by[c]/10000,4)+'</td><td class="n">'+fmt(by[c]/tot*100,2)+'%</td></tr>').join('')+
+    '<tr><td><b>Área líquida</b></td><td class="n"><b>'+fm2(Math.max(0,tot-Object.values(by).reduce((a,b)=>a+b,0)))+'</b></td><td class="n">'+fmt(Math.max(0,tot-Object.values(by).reduce((a,b)=>a+b,0))/10000,4)+'</td><td class="n">'+fmt(Math.max(0,1-Object.values(by).reduce((a,b)=>a+b,0)/tot)*100,2)+'%</td></tr>':'<tr><td colspan="4">Meça a área total primeiro.</td></tr>';
+  $('rlMsg').innerHTML=tot?'Reserva legal exigida ('+$('rlPct').value+'%): <b>'+fm2(rlReq)+'</b> ('+fmt(rlReq/10000,4)+' ha). Marcada como reserva legal: <b>'+fm2(rl)+'</b>. '+(rl>=rlReq?'<span style="color:var(--green)">Atende.</span>':'Faltam <b>'+fm2(rlReq-rl)+'</b> ('+fmt((rlReq-rl)/10000,4)+' ha).'):''}
+$('rlPct').onchange=()=>{store.set('ma.rl',$('rlPct').value);drawPerc()};$('rlPct').value=store.get('ma.rl','20');
+
+/* ---------- backup ---------- */
+async function backupObj(){let photos={};try{photos=await idb.all()}catch(e){}
+  return{app:'medidor-area',v:1,date:new Date().toISOString(),name:$('fName').value,shapes,saved,pois,photos,refs,parts,med:medVals,alq:alqSel.value}}
+$('bkExp').onclick=async()=>{const o=await backupObj(),d=new Date(),nm='backup-medidor-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([blob],nm,{type:'application/json'});
+  try{if($('bkShare').checked&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name==='AbortError')return}
+  saveBlob(blob,nm);store.set('ma.lastBackup',d.toLocaleDateString('pt-BR'));drawBk();toast('Backup baixado: '+nm)};
+$('bkImp').onchange=async()=>{const f=$('bkImp').files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='medidor-area')throw 0;
+    const ids=new Set(saved.map(s=>s.name+'|'+s.date));(o.saved||[]).forEach(s=>{if(!ids.has(s.name+'|'+s.date))saved.push(s)});store.set('ma.saved',saved);
+    const pid=new Set(pois.map(p=>p.id));(o.pois||[]).forEach(p=>{if(!pid.has(p.id))pois.push(p)});store.set('ma.pois',pois);
+    for(const [k,v] of Object.entries(o.photos||{}))await idb.set(k,v).catch(()=>{});
+    (o.refs||[]).forEach(r=>{if(!refs.some(x=>x.name===r.name&&x.src===r.src))refs.push(r)});store.set('ma.refs',refs);
+    if($('bkCur').checked&&o.shapes){snap();shapes=o.shapes;act=0;$('fName').value=o.name||'';store.set('ma.name',o.name||'');parts=o.parts||[];store.set('ma.parts',parts)}
+    drawSaved();drawPois();drawRefs();changed();toast('Backup restaurado: '+(o.saved||[]).length+' medições')}catch(e){toast('Arquivo de backup inválido')}$('bkImp').value=''};
+function drawBk(){const l=store.get('ma.lastBackup',null);$('bkLast').textContent=l?'Último backup: '+l:'Você ainda não fez backup neste aparelho.'}
+
+/* ---------- receptor GPS externo (Bluetooth LE, NMEA) ---------- */
+let extDev=null,extBuf='',extGst=null;
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const FIX={0:'sem posição',1:'autônomo',2:'DGPS',4:'RTK fixo',5:'RTK flutuante',6:'estimado'};
+function nmeaDeg(v,h){if(!v)return NaN;const d=Math.floor(+v/100),m=+v-d*100;let x=d+m/60;if(h==='S'||h==='W')x=-x;return x}
+function onNmea(line){const f=line.split('*')[0].split(',');const t=f[0].slice(3);
+  if(t==='GST'){const sl=+f[6],so=+f[7];if(isFinite(sl)&&isFinite(so))extGst=Math.sqrt(sl*sl+so*so)}
+  if(t==='GGA'){const q=+f[6],lat=nmeaDeg(f[2],f[3]),lng=nmeaDeg(f[4],f[5]),sats=+f[7],hdop=+f[8];if(!q||!isFinite(lat)||!isFinite(lng))return void($('extSt').textContent='Receptor conectado, sem posição ainda ('+(sats||0)+' satélites)');
+    const acc=extGst!=null?extGst:{4:.02,5:.3,2:1}[q]||Math.max(1,(hdop||2)*2.5);
+    $('extSt').innerHTML='Receptor: <b>'+(FIX[q]||'fix '+q)+'</b> · '+sats+' satélites · HDOP '+hdop+' · ±'+fmt(acc,acc<1?2:1)+' m';onFix(lat,lng,acc,null)}}
+$('extBtn').onclick=async()=>{if(extDev){try{extDev.gatt.disconnect()}catch(e){}return}
+  if(!navigator.bluetooth){$('extSt').textContent='Este navegador não tem Bluetooth para sites. Use o Chrome no Android, ou o método do app de "localização simulada" explicado abaixo.';return}
+  try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[NUS]});$('extSt').textContent='Conectando a '+(dev.name||'receptor')+'…';
+    const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService(NUS),ch=await svc.getCharacteristic(NUS_TX);await ch.startNotifications();
+    const dec=new TextDecoder();ch.addEventListener('characteristicvaluechanged',e=>{extBuf+=dec.decode(e.target.value);let i;while((i=extBuf.indexOf('\n'))>=0){const l=extBuf.slice(0,i).trim();extBuf=extBuf.slice(i+1);if(l.startsWith('$'))onNmea(l)}if(extBuf.length>4000)extBuf=''});
+    extDev=dev;$('extBtn').textContent='Desconectar receptor';$('gpsSrc').textContent=' (receptor externo)';$('gMark').disabled=false;
+    dev.addEventListener('gattserverdisconnected',()=>{extDev=null;$('extBtn').textContent='Conectar receptor Bluetooth';$('gpsSrc').textContent='';$('extSt').textContent='Receptor desconectado. O app volta a usar o GPS do celular.';if(watch===null)$('gMark').disabled=true});
+  }catch(e){$('extSt').textContent=e&&e.name==='NotFoundError'?'Nenhum receptor escolhido.':'Não consegui conectar: o receptor precisa ter Bluetooth LE com serviço serial (NUS). Veja a alternativa abaixo.'}};
+
 /* ---------- abas ---------- */
-function setTab(t){tab=t;if(t!=='salvos')mode=t;$('sMode').textContent=mode==='med'?'Medição atual: medidas digitadas':'Medição atual: GPS / mapa';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  ['gps','mapa','med','salvos'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==t));
+function setTab(t){tab=t;if(t!=='salvos'&&t!=='mais')mode=(t==='med'?'med':t);if(t==='mais'){drawPerc();drawRefs();drawBk()}$('sMode').textContent=mode==='med'?'Medição atual: medidas digitadas':'Medição atual: GPS / mapa';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['gps','mapa','med','salvos','mais'].forEach(k=>$('p-'+k).classList.toggle('hide',k!==t));
   const geo=t==='gps'||t==='mapa';$('mapBox').classList.toggle('hide',!geo);$('p-shapes').classList.toggle('hide',!geo);$('p-cro').classList.toggle('hide',!geo);
   if(geo&&map)setTimeout(()=>map.invalidateSize(),50);if(geo)setTimeout(drawCro,60);
   if(t==='med')calcMed();drawMap();showResult()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
 
-drawMedIn();drawSaved();changed(false);fit();setTab('gps');
+drawMedIn();drawSaved();drawPois();drawRefs();drawTal();drawBk();changed(false);fit();setTab('gps');
+window.__t={onNmea,toUTM,fromUTM,azim,dms};
 if('serviceWorker' in navigator&&!inFrame&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

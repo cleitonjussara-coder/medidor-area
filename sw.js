@@ -1,6 +1,6 @@
 // Medidor de área: funciona offline. App e bibliotecas ficam guardados na instalação;
 // os pedaços do mapa de satélite ficam guardados conforme você os abre com internet.
-const V='medidor-v5', TILES='medidor-tiles-v2', MAX_TILES=20000;
+const V='medidor-v6', TILES='medidor-tiles-v2', MAX_TILES=20000;
 const CORE=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',
  'leaflet/leaflet.css',
  'leaflet/leaflet.js'];
